@@ -16,6 +16,7 @@ cp skills/readme/SKILL.md "$CLAUDE_DIR/skills/readme/SKILL.md"
 cp skills/release/SKILL.md "$CLAUDE_DIR/skills/release/SKILL.md"
 cp skills/night-run/SKILL.md "$CLAUDE_DIR/skills/night-run/SKILL.md"
 cp skills/frugal/SKILL.md "$CLAUDE_DIR/skills/frugal/SKILL.md"
+mkdir -p "$CLAUDE_DIR/skills/reddit-read" && cp -r skills/reddit-read/. "$CLAUDE_DIR/skills/reddit-read/"
 for d in company/skills/*/; do
   n=$(basename "$d"); mkdir -p "$CLAUDE_DIR/skills/$n"; cp -r "$d"/. "$CLAUDE_DIR/skills/$n/"
 done
