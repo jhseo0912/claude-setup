@@ -14,7 +14,7 @@ import sys
 NAME_OK = re.compile(r"^[A-Za-z0-9_-]+$")
 DOC_DIRS = ("company-docs", os.path.join(".claude", "output-styles"))
 CODE_DIRS = (os.path.join("tools", "hooks"), os.path.join("tools", "session"))
-LEFT_RE = re.compile(r"<(프로젝트[^<>\n]{0,40}|PRJ|prj|코드 리포|운영 리포|공용 체크아웃|owner|[^<>\n]{1,20} 문서)>")
+LEFT_RE = re.compile(r"<(프로젝트[^<>\n]{0,40}|PRJ|prj|코드 리포|운영 리포|공용 체크아웃|owner|[^<>\n]{1,20} 문서|제품 한 줄)>")
 
 
 def files(root, dirs, exts):
