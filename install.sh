@@ -20,8 +20,14 @@ mkdir -p "$CLAUDE_DIR/skills/reddit-read" && cp -r skills/reddit-read/. "$CLAUDE
 for d in company/skills/*/; do
   n=$(basename "$d"); mkdir -p "$CLAUDE_DIR/skills/$n"; cp -r "$d"/. "$CLAUDE_DIR/skills/$n/"
 done
+# /company init 이 프로젝트로 복사할 훅과 세션 도구. company 스킬 폴더 안에 둔다
+mkdir -p "$CLAUDE_DIR/skills/company/hooks" "$CLAUDE_DIR/skills/company/tools/session"
+cp company/hooks/py/*.py "$CLAUDE_DIR/skills/company/hooks/"
+cp company/tools/session/* "$CLAUDE_DIR/skills/company/tools/session/"
 cp company/hooks/post-compact.sh "$CLAUDE_DIR/hooks/post-compact.sh"
-cp company/hooks/group-lead-sheet.sh "$CLAUDE_DIR/hooks/group-lead-sheet.sh"
+# 새 판에서 없어진 것. 예전 설치가 남긴 것만 지운다
+rm -rf "$CLAUDE_DIR/skills/role-pipeline" "$CLAUDE_DIR/skills/role-secretary"
+rm -f "$CLAUDE_DIR/hooks/group-lead-sheet.sh"
 node merge-hooks.js "$CLAUDE_DIR/settings.json"
 
 # humanize-korean(im-not-ai, MIT): 한국어 AI 문체 교정 스킬.

@@ -1,0 +1,43 @@
+# git 세부
+- 커밋, 병합, 브랜치, 워크트리의 세부 규칙.
+- 커밋은 PM 과 PM 팀원, 병합은 PM.
+
+- 커밋, git add, mv, rm: PM 과 PM 팀원만, 경로 지정(`git commit -- <경로>`)
+- 병합: PM 만
+- push, PR 열기: 묻지 않음, 리포 새로 만들기만 대표 확인
+- 완료 보고를 읽는 쪽: 팀원과 인턴은 팀장만, 팀장 이상은 PM 도 읽음
+  - 정기회의 대상 팀: 보고 파일
+  - 그 밖 팀: [DONE] 카드와 [STATUS] 도 PM 에게
+- docs 나 주석만 바꾼 패치: 팀장 수락 없이 커밋
+- PR: 테마별로 묶고 항목당 커밋 1개
+  - 병합: 한 번에 1건, 판정 뒤 main 이 바뀌었으면 갱신해 판정을 다시 받음
+  - 쌓인 PR: 맨 위 1개를 머지 커밋으로 합치고 아래는 닫음
+  - 스쿼시: 단독 PR 만
+- 병합 턴에 PM 이 지움: 그 브랜치와 워크트리, 미커밋 변경은 patch 로 먼저
+- 병합 안 된 브랜치와 원격 브랜치 삭제: 그룹장 승인 목록
+- 지우지 않는 것: main, 쓰는 작업 브랜치, 출시 브랜치와 워크트리, 보호 브랜치
+- <코드 리포>/ 최상위: 기준 체크아웃과 wt/ 만, 작업 워크트리는 wt/ 아래, 로그와 bin 은 bench-kit/<날짜>/
+- 공유 브랜치 워크트리의 git reset, checkout: PM 만
+- 펌웨어 트리: 커밋 시점에 빌드되는 상태
+  - 개발용 bin: 증분 빌드
+  - 클린 빌드: PR 판정, 출시, 플래그와 링커와 ioc 변경 때
+- 커밋 창: PM 이 [NOTICE] 로 목록을 확정하면 커밋될 때까지 그 파일은 안 건드림
+
+## git 읽기와 조사 (PM)
+- 코드 사실: `git fetch` 뒤 `git show origin/main:<경로>`
+  - <코드 리포>/main 작업 트리는 벤치가 쓰므로 pull 은 benchlock free 를 본 뒤
+- 조사 위임: origin/main 기준과 fetch 를 적고 file:line 재확인
+- force push: `--force-with-lease` 만
+  - `update-ref`, `branch -f` 전에 `git worktree list`
+  - 체크아웃한 워크트리 안에서는 `merge --ff-only`
+- 커밋 본문 읽기: `git log -1 --format=%B <hash>` 로 숫자가 측정값인지 가정인지 읽은 뒤 옮김
+- 두 값 비교: 같은 커밋에서 양쪽 실제 값을 나란히 출력해 비교한 뒤 일치나 불일치를 말함
+- 카드의 base, HEAD, 해시, 변경량: 아래 출력에서 옮김
+  - `git log --oneline -3`, `git status --short`, `git diff --shortstat`
+  - DONE 검토는 브랜치 기준 커밋부터. 카드에 "base = <hash>, 포함해야 할 커밋 목록"
+- 바이너리의 git 해시는 빌드 시점 HEAD 이름. 크기와 버전이 같으면 `cmp -l` 이나 `objdump -d` 로 비교
+- patch: `git diff -- <경로>` 로 경로 지정. 기준 트리는 임시 인덱스(GIT_INDEX_FILE)
+  - 빌드나 gencheck 뒤라면 `python -B`
+  - [DONE] 에 `grep -c "__pycache__\|\.pyc" <patch>` 0 인 줄
+  - 빌드 입력으로 나간 patch 는 새 이름(_v2)과 새 sha1
+  - 넘긴 sha1 을 바꾸기 전에 받은 쪽 확인

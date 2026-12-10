@@ -1,35 +1,45 @@
 # company
 
-세션 여러 개를 회사처럼 나눠 일하는 운영 규칙입니다. JESC2에서 2026-09 한 주 동안 검증한 것을 프로젝트 이름과 팀 내용을 뺀 사본으로 옮겼습니다.
-역할이 곧 스킬입니다. 세션은 자기 역할 스킬 하나를 읽고 일합니다. 공유 문서는 company 스킬의 템플릿에서 프로젝트로 복사합니다.
+세션 여러 개를 회사처럼 나눠 일하는 세트입니다. 한 프로젝트에서 2026-11부터 2026-12까지 다듬어 쓰는 판을, 프로젝트 고유 내용을 빼고 옮겼습니다.
+정시 사이에는 각자 자율로 일하고, 정시에만 보고와 피드백을 파일로 주고받습니다. 급한 것만 카드로 보냅니다.
 
 ## 구성
+
 | 자리 | 내용 |
 |---|---|
-| skills/company | `/company init`. 프로젝트에 company-docs 뼈대와 CLAUDE.md 절을 복사 |
-| skills/company/templates | org.md(직급표, 운영 규칙), session-protocol.md(카드 형식), roster.md, personas.md, meeting-logs, roles, plans, ADR |
-| skills/role-group-lead | 그룹장. 큰 결정, 검토, 정기보고회의, 주간 마무리, 대표 보고 |
-| skills/role-hr | HR. 역할 파일, 명부, 온보딩, 점호, 전파, 카드 규율 |
-| skills/role-pm | PM. 커밋 창, 숫자 측정, docs 정리 |
-| skills/role-secretary | 비서. Haiku, 메뉴 실행만 |
-| skills/role-pipeline | 파이프라인팀장. 선택 역할. 관찰, 재현 검증, 제안 |
-| skills/role-lead | 팀장 공통 |
-| skills/role-member | 팀원 공통과 Haiku 서브에이전트 사용 |
-| hooks/post-compact.sh | compact 뒤 자기 주소 확인과 HR [PING-SELF] |
-| hooks/group-lead-sheet.sh | 그룹장 세션에만 주업무 다섯 줄 주입 |
+| `skills/company` | `/company init`. 아래 전부를 프로젝트에 깔고 훅을 연결 |
+| `skills/company/templates` | company-docs, 프로젝트 CLAUDE.md 절, 출력 스타일 |
+| `skills/company/scripts` | `fill.py` 자리표시자 채우기, `wire-hooks.py` 훅 연결 |
+| `skills/meeting` | 정시 보고와 피드백, 다음 정시 예약 |
+| `skills/manual-compact` | 압축 문서를 쓰고 스스로 비우기 |
+| `skills/role-*` | 그룹장, HR, PM, 팀장, 팀원 직무 |
+| `hooks/py/` | 프로젝트 훅 21개. init 이 `tools/hooks/` 로 복사 |
+| `tools/session/` | 세션 도구 16개. init 이 `tools/session/` 로 복사 |
+| `hooks/post-compact.sh` | 전역 hook. compact 뒤 역할과 명부 자리를 다시 알림 |
 
 ## 설치
-루트 install.sh가 skills/를 ~/.claude/skills/로, hooks/를 ~/.claude/hooks/로 복사하고 compact 복구 훅을 SessionStart matcher compact로 병합합니다.
+- 루트 install.sh 가 스킬을 `~/.claude/skills/` 로, 훅과 세션 도구를 `~/.claude/skills/company/` 안으로 복사
+- 프로젝트 훅은 `/company init` 이 프로젝트 `.claude/settings.json` 에 연결
 
 ## 프로젝트에서 시작
-1. 프로젝트 폴더에서 `/company init <프로젝트 이름>`. company-docs/가 생기고 CLAUDE.md에 절이 붙습니다
-2. org.md 조직도, 팀 이름, 소유 경로 표를 채웁니다
-3. 팀마다 company-docs/roles/<팀>/lead.md를 씁니다. role-lead 위에 얹는 프로젝트 직무만
-4. 세션을 만들고 첫 메시지를 줍니다. "너는 <프로젝트> <역할>이다. /role-<역할> 을 읽고 HR에게 연락하라"
+1. 프로젝트 폴더에서 `/company init <프로젝트> <접두어>`
+2. 묻는 것에 답함: 팀 이름과 소유 경로, 보호 브랜치, 위험 작업, 구조 기준 문서, 리포 이름
+3. 대표가 `방향성/대표.md` 를 채움. 그룹장이 `방향성/그룹.md` 를 채움
+4. 대표가 HR 창에서 `roles/HR/session-create.md` 절차로 그룹장, PM, 팀장 세션을 만듦
 
-## 프로젝트에 남는 것과 여기 있는 것
-| 여기(일반) | 프로젝트(고유) |
+## 제도
+| 제도 | 원본 |
 |---|---|
-| 직급별 허용범위, 운영 규칙, 카드 형식, 회의와 마무리 절차 | 조직도, 팀 이름, 소유 경로, 관문 |
-| 스태프 넷 직무, 팀장과 팀원 공통 직무 | roles/<팀>/lead.md, 방법서, roster 값 |
-| 기본값. 회의 4시간과 1시간, 카드 상한, 커밋 창 | 기본값을 바꾸면 org.md에 덮어씀 |
+| 정기회의 | `rules/meeting.md`, `rules/meeting-cycle.md`, 스킬 meeting |
+| 방향성과 사례집 | `방향성/`, `사례집/` |
+| 글 기준 | 전역 CLAUDE.md, `rules/writing.md` |
+| 카드 | `rules/session-protocol.md` |
+| 수동 압축 | 스킬 manual-compact, `rules/hr-cards.md` |
+| 일 주는 방식 | `rules/work-plan.md`, `rules/operating-principles.md` |
+| 허락 파일 | `permits/README.md` |
+| 조직 | `rules/org.md`, `rules/roster.md`, `roles/` |
+
+## 훅
+- 정기회의 대상 팀은 `rules/roster.md` 의 팀장 행에서 읽음
+- 쓰지 않는 말은 전역 `~/.claude/CLAUDE.md` 의 두 줄에서 매번 읽음
+- 연결 표는 `skills/company/scripts/wire-hooks.py` 에 있음
