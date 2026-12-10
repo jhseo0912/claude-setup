@@ -18,12 +18,6 @@ const HOOKS = [
     cmd: 'bash "$HOME/.claude/hooks/style-reminder.sh"',
   },
   {
-    // 그룹장 세션에만 붙는다. 스크립트가 CLAUDE_COMPANY_ROLE로 게이트하니 다른 세션은 출력이 없다.
-    event: 'UserPromptSubmit',
-    matcher: null,
-    cmd: 'bash "$HOME/.claude/hooks/group-lead-sheet.sh"',
-  },
-  {
     // compact 뒤 주입은 SessionStart matcher compact다. PostCompact는 스키마에 없어 거부된다.
     event: 'SessionStart',
     matcher: 'compact',
@@ -43,40 +37,21 @@ for (const { event, matcher, cmd } of HOOKS) {
   console.log(`${event} hook 등록: ${cmd}`);
 }
 
-// 검색 위임 규칙이 부르는 cavecrew-investigator는 caveman 플러그인 소속이다.
-// 마켓플레이스 등록과 활성화를 여기서 같이 해준다. 이미 있으면 안 건드린다.
-s.extraKnownMarketplaces = s.extraKnownMarketplaces || {};
-if (!s.extraKnownMarketplaces.caveman) {
-  s.extraKnownMarketplaces.caveman = { source: { source: 'github', repo: 'juliusbrussee/caveman' } };
-  changed = true;
-  console.log('caveman marketplace 등록');
-} else {
-  console.log('caveman marketplace 이미 등록됨, 변경 없음');
+// 새 판에서 없어진 것: 그룹장 시트 훅, caveman 과 i-have-adhd 플러그인. 예전 설치가 남긴 등록을 지운다.
+for (const event of Object.keys(s.hooks)) {
+  const before = JSON.stringify(s.hooks[event]);
+  s.hooks[event] = s.hooks[event]
+    .map(m => ({ ...m, hooks: (m.hooks || []).filter(h => !String(h.command || '').includes('group-lead-sheet.sh')) }))
+    .filter(m => m.hooks.length);
+  if (JSON.stringify(s.hooks[event]) !== before) { changed = true; console.log(`${event} group-lead-sheet 훅 지움`); }
 }
-
-s.enabledPlugins = s.enabledPlugins || {};
-if (!('caveman@caveman' in s.enabledPlugins)) {
-  s.enabledPlugins['caveman@caveman'] = true;
-  changed = true;
-  console.log('caveman 플러그인 활성화');
-} else {
-  console.log('caveman 플러그인 설정 이미 있음, 변경 없음');
-}
-
-// i-have-adhd(ayghri, MIT): 답을 먼저, 번호 단계, 곁가지 없이 쓰는 출력 스킬. /i-have-adhd로 켠다.
-if (!s.extraKnownMarketplaces['i-have-adhd']) {
-  s.extraKnownMarketplaces['i-have-adhd'] = { source: { source: 'github', repo: 'ayghri/i-have-adhd' } };
-  changed = true;
-  console.log('i-have-adhd marketplace 등록');
-} else {
-  console.log('i-have-adhd marketplace 이미 등록됨, 변경 없음');
-}
-if (!('i-have-adhd@i-have-adhd' in s.enabledPlugins)) {
-  s.enabledPlugins['i-have-adhd@i-have-adhd'] = true;
-  changed = true;
-  console.log('i-have-adhd 플러그인 활성화');
-} else {
-  console.log('i-have-adhd 플러그인 설정 이미 있음, 변경 없음');
+for (const name of ['caveman', 'i-have-adhd']) {
+  if (s.extraKnownMarketplaces && s.extraKnownMarketplaces[name]) {
+    delete s.extraKnownMarketplaces[name]; changed = true; console.log(`${name} marketplace 지움`);
+  }
+  if (s.enabledPlugins && `${name}@${name}` in s.enabledPlugins) {
+    delete s.enabledPlugins[`${name}@${name}`]; changed = true; console.log(`${name} 플러그인 지움`);
+  }
 }
 
 if (changed) fs.writeFileSync(path, JSON.stringify(s, null, 2) + '\n');
