@@ -127,14 +127,19 @@ def main():
             new_sc = {"firstSessionId": root_id, "depth": depth}
         else:
             new_sf, new_sc = None, None
-        if (old.get("sessionId") if old else None) == (parent or None) and j.get("startChain") == new_sc:
+        detached = bool(parent and j.get("lineageDetached"))   # 사용자가 떼어 낸 표시가 있으면 앱이 부모를 무시함
+        if (old.get("sessionId") if old else None) == (parent or None) and j.get("startChain") == new_sc and not detached:
             continue
+        if detached:
+            say(f"{title}: 떼어 낸 표시 lineageDetached 를 지움")
         say(f"{title}: {(old or {}).get('sessionId', '맨 위')} -> {parent or '맨 위'}")
         if a.dry_run:
             continue
         shutil.copy2(p, bk)
         if new_sf:
             j["spawnedFrom"], j["startChain"] = new_sf, new_sc
+            j.pop("lineageDetached", None)
+            j.pop("lineageDetachedBy", None)
         else:
             j.pop("spawnedFrom", None)
             j.pop("startChain", None)
