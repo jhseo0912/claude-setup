@@ -20,10 +20,13 @@ description: Claude 앱 사이드바의 세션 중첩(트리)을 company-docs/ru
    python -I <이 스킬 폴더>/scripts/renest.py <프로젝트 루트> --dry-run
    ```
 3. 앱 밖에서 도는 감시를 띄운다. 앱의 자식 프로세스는 앱과 같이 꺼지므로 WMI 로 띄운다
+   - python.exe 를 전체 경로로 바로 띄운다. `cmd /c` 로 감싸면 따옴표가 깨져 바로 죽는다
    ```powershell
-   $cmd = 'python -I "<이 스킬 폴더>\scripts\renest.py" "<프로젝트 루트>" --wait-exit'
-   Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine = "cmd /c $cmd"}
+   $py = (Get-Command python).Source
+   $cl = "`"$py`" -I `"<이 스킬 폴더>\scripts\renest.py`" `"<프로젝트 루트>`" --wait-exit"
+   Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine = $cl}
    ```
+   - 떴는지 확인: `~/.claude/session-tree-backup/` 의 새 폴더 log.txt 첫 줄이 "앱이 꺼지길 기다림"
 4. 사용자에게 알린다: 앱을 완전히 끄고(트레이 아이콘까지), 10초 뒤 다시 켬
    - 끄기 전 일하는 세션이 없어야 함. 꺼지면 돌던 턴이 끊김
 5. 다시 켠 뒤 list_sessions 의 nestedUnder 로 맞았는지 본다
