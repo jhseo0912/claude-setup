@@ -12,6 +12,7 @@
 | `skills/company/scripts` | `fill.py` 자리표시자 채우기, `wire-hooks.py` 훅 연결 |
 | `skills/meeting` | 정시 보고와 피드백, 다음 정시 예약 |
 | `skills/manual-compact` | 압축 문서를 쓰고 스스로 비우기 |
+| `skills/session-tree` | 사이드바 세션 트리를 명부 상사 열에 맞추기 |
 | `skills/role-*` | 그룹장, HR, PM, 팀장, 팀원 직무 |
 | `hooks/py/` | 프로젝트 훅 21개. init 이 `tools/hooks/` 로 복사 |
 | `tools/session/` | 세션 도구 16개. init 이 `tools/session/` 로 복사 |
